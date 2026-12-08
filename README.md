@@ -19,7 +19,15 @@ The panel can also be controlled from the command line:
 omarchy-shell zm-qnote toggle
 ```
 
-Press **Super+Alt+N** to switch the saved panel side without opening QNote.
+## Suggested Hyprland keybindings
+
+Add these to `~/.config/hypr/bindings.lua` to open QNote with **Super+N** and
+switch its saved side with **Super+Alt+N**:
+
+```lua
+o.rebind("SUPER + N", "QNote", "omarchy-shell zm-qnote toggle")
+o.bind("SUPER + ALT + N", "Toggle QNote side", "omarchy-shell zm-qnote toggleSide")
+```
 
 When QNote is open, use **Up** and **Down** to select a note, **Enter** to edit
 the selected note, and **Page Up** or **Page Down** to scroll through the list.
