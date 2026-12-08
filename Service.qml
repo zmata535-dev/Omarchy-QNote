@@ -9,6 +9,8 @@ Item {
   property bool qNoteLoaded: false
   property bool unloadPending: false
   property bool noteOnRight: true
+  property real noteListY: 0
+  property int noteIndex: 0
   readonly property var qNote: qNoteLoader.item
   readonly property string placementPath: Quickshell.env("HOME") + "/.config/omarchy/qnote-settings.json"
 
@@ -16,14 +18,32 @@ Item {
     try {
       const saved = JSON.parse(String(raw || "{}"))
       if (saved && typeof saved.noteOnRight === "boolean") noteOnRight = saved.noteOnRight
+      if (saved && typeof saved.noteListY === "number" && isFinite(saved.noteListY))
+        noteListY = Math.max(0, saved.noteListY)
+      if (saved && typeof saved.noteIndex === "number" && isFinite(saved.noteIndex))
+        noteIndex = Math.max(0, Math.floor(saved.noteIndex))
     } catch (error) {
       console.warn("QNote could not read saved placement:", error)
     }
   }
 
+  function saveSettings() {
+    placementFile.setText(JSON.stringify({
+      noteOnRight: noteOnRight,
+      noteListY: noteListY,
+      noteIndex: noteIndex
+    }, null, 2) + "\n")
+  }
+
+  function saveNoteView(contentY, currentIndex) {
+    noteListY = Math.max(0, Number(contentY) || 0)
+    noteIndex = Math.max(0, Math.floor(Number(currentIndex) || 0))
+    saveSettings()
+  }
+
   function toggleQNoteSide() {
     noteOnRight = !noteOnRight
-    placementFile.setText(JSON.stringify({ noteOnRight: noteOnRight }, null, 2) + "\n")
+    saveSettings()
   }
 
   QtObject {

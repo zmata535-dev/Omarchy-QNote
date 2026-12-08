@@ -57,7 +57,7 @@ Item {
         ensureNotes()
         notesLoaded = true
         if (opened && noteItems.length === 0) addNote()
-        else if (opened) focusFirstNoteBody()
+        else if (opened) restoreNoteView()
     }
 
     QtObject {
@@ -198,7 +198,7 @@ Item {
             if (root.opened) {
                 root.focusPanel()
                 if (root.notesLoaded && root.noteItems.length === 0) root.addNote()
-                else if (root.notesLoaded) root.focusFirstNoteBody()
+                else if (root.notesLoaded) root.restoreNoteView()
                 root.animateIntoSavedSide()
             }
         }
@@ -473,6 +473,7 @@ Item {
         cardFocused = false
         hiddenByHotCorner = false
         if (!opened || closing) return
+        if (placementService) placementService.saveNoteView(noteList.contentY, currentIndex)
         closing = true
         exitX = noteOnRight ? root.width + 12 : -noteCard.width - 12
         slideOut.to = exitX
@@ -546,9 +547,22 @@ Item {
         focusNoteControl(selectedIndex, "body")
     }
 
-    function focusFirstNoteBody() {
+    function restoreNoteView() {
         if (!opened || !notesLoaded || !noteItems.length) return
-        focusNoteControl(0, "body")
+        var selectedIndex = Math.max(0, Math.min(noteItems.length - 1,
+            placementService ? placementService.noteIndex : 0))
+        service.qNoteCurrentIndex = selectedIndex
+        noteList.positionViewAtIndex(selectedIndex, ListView.Contain)
+        Qt.callLater(function() {
+            Qt.callLater(function() {
+                if (!root.opened || root.currentIndex !== selectedIndex) return
+                var maxContentY = Math.max(0, noteList.contentHeight - noteList.height)
+                var savedContentY = placementService ? placementService.noteListY : 0
+                noteList.contentY = Math.max(0, Math.min(maxContentY, savedContentY))
+                var selectedCard = noteList.itemAtIndex(selectedIndex)
+                if (selectedCard) selectedCard.focusText()
+            })
+        })
     }
 
     function scrollNoteList(direction) {

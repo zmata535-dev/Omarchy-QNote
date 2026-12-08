@@ -36,5 +36,5 @@ edit the selected note, **Page Up** or **Page Down** to scroll through the list,
 and **Escape** to close QNote.
 Hover over a note to pin it; pinned notes stay at the top of the list.
 Use the ↔ button in the panel header to move QNote between the left and right
-side of the screen. The chosen side is saved in
-`~/.config/omarchy/qnote-settings.json`.
+side of the screen. The chosen side, selected note, and list scroll position are
+saved in `~/.config/omarchy/qnote-settings.json` and restored when QNote opens.
