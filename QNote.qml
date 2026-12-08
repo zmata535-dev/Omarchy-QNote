@@ -496,6 +496,14 @@ Item {
         noteList.positionViewAtIndex(nextIndex, ListView.Contain)
     }
 
+    function focusNextControl() {
+        root.focusPanel()
+        var activeItem = panel.activeFocusItem || noteCard
+        var nextItem = activeItem.nextItemInFocusChain(true)
+        if (nextItem && nextItem !== activeItem)
+            nextItem.forceActiveFocus(Qt.TabFocusReason)
+    }
+
     function focusSelectedNote() {
         if (!noteItems.length) {
             root.addNote()
@@ -534,7 +542,7 @@ Item {
         sequence: "Ctrl+Tab"
         context: Qt.ApplicationShortcut
         enabled: root.opened
-        onActivated: root.navigateNotes(1)
+        onActivated: root.focusNextControl()
     }
 
     Shortcut {
