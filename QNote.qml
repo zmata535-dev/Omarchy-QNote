@@ -1145,7 +1145,9 @@ Item {
                                 acceptedButtons: Qt.RightButton
                                 onTapped: function(eventPoint, button) {
                                     var point = noteEditor.mapToItem(noteItemCard, eventPoint.position)
-                                    bodyContextMenu.popup(point.x, point.y)
+                                    bodyContextMenu.x = point.x
+                                    bodyContextMenu.y = point.y
+                                    bodyContextMenu.open()
                                 }
                             }
                             Popup {
