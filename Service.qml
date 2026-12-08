@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io 0.0 as Io
 import "."
 
 Item {
@@ -39,7 +40,7 @@ Item {
     onLoaded: item.open()
   }
 
-  IpcHandler {
+  Io.IpcHandler {
     target: "zm-qnote"
     function open(): void { root.openQNote() }
     function close(): void { root.closeQNote() }
