@@ -23,6 +23,8 @@ Item {
     property var targetScreen: null
     property int currentIndex: 0
     property var noteItems: []
+    signal notesSaved()
+    signal notesSaveFailed(var error)
     readonly property string storagePath: Quickshell.env("HOME") + "/.config/omarchy/column-control-notes.json"
     width: targetScreen ? targetScreen.width : 0
     height: targetScreen ? targetScreen.height : 0
@@ -145,6 +147,8 @@ Item {
         printErrors: false
         onLoaded: root.restoreNotes(text())
         onLoadFailed: root.restoreNotes("[]")
+        onSaved: root.notesSaved()
+        onSaveFailed: function(error) { root.notesSaveFailed(error) }
     }
 
     Process {

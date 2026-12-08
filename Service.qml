@@ -7,6 +7,7 @@ Item {
   id: root
 
   property bool qNoteLoaded: false
+  property bool unloadPending: false
   readonly property var qNote: qNoteLoader.item
 
   QtObject {
@@ -15,17 +16,47 @@ Item {
   }
 
   function openQNote() {
+    unloadPending = false
+    unloadFallback.stop()
     if (qNote) qNote.open()
     else qNoteLoaded = true
   }
 
   function closeQNote() {
-    if (qNote) qNote.close()
+    unloadPending = false
+    unloadFallback.stop()
+    if (qNote) {
+      qNote.close()
+      unloadClosedQNote()
+    }
+    else qNoteLoaded = false
   }
 
   function toggleQNote() {
+    unloadPending = false
+    unloadFallback.stop()
     if (qNote) qNote.toggle()
-    else qNoteLoaded = true
+    else qNoteLoaded = !qNoteLoaded
+  }
+
+  function unloadClosedQNote() {
+    Qt.callLater(function() {
+      if (!root.qNote || root.qNote.opened || root.qNote.openPending || root.qNote.closing) {
+        if (root.qNote && (root.qNote.opened || root.qNote.openPending)) root.unloadPending = false
+        return
+      }
+      if (root.unloadPending) return
+      root.unloadPending = true
+      unloadFallback.start()
+      root.qNote.saveNotes()
+    })
+  }
+
+  function finishQNoteUnload() {
+    if (!unloadPending || !qNote || qNote.opened || qNote.openPending || qNote.closing) return
+    unloadPending = false
+    unloadFallback.stop()
+    qNoteLoaded = false
   }
 
   Component {
@@ -38,6 +69,27 @@ Item {
     active: root.qNoteLoaded
     sourceComponent: qNoteComponent
     onLoaded: item.open()
+  }
+
+  Connections {
+    target: root.qNote
+    function onOpenedChanged() { root.unloadClosedQNote() }
+    function onOpenPendingChanged() { root.unloadClosedQNote() }
+    function onClosingChanged() { root.unloadClosedQNote() }
+    function onNotesSaved() { root.finishQNoteUnload() }
+    function onNotesSaveFailed(error) {
+      if (!root.unloadPending) return
+      root.unloadPending = false
+      unloadFallback.stop()
+      console.warn("QNote stayed loaded because its notes could not be saved:", error)
+    }
+  }
+
+  Timer {
+    id: unloadFallback
+    interval: 1200
+    repeat: false
+    onTriggered: root.finishQNoteUnload()
   }
 
   Io.IpcHandler {
