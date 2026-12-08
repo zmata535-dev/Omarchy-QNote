@@ -791,11 +791,11 @@ Item {
                     radius: root.cornerRadius
                     z: presetMenuOpen ? 10 : 0
                     color: root.noteCardBackground(modelData.color)
-                    border.color: index === root.currentIndex && !root.focusedNoteField
-                        ? "#abc7ff" : root.noteCardBackground(modelData.color)
-                    border.width: 1
+                    readonly property bool keyboardSelected: index === root.currentIndex
+                    border.color: keyboardSelected ? "#abc7ff" : root.noteCardBackground(modelData.color)
+                    border.width: keyboardSelected ? 2 : 1
                     readonly property bool noteControlsVisible:
-                        noteCardHover.hovered || presetMenuOpen
+                        noteCardHover.hovered || presetMenuOpen || keyboardSelected
 
                     TapHandler {
                         acceptedButtons: Qt.LeftButton
