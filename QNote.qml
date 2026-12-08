@@ -787,15 +787,15 @@ Item {
                     readonly property bool presetMenuOpen: root.openPresetMenuIndex === index
                     readonly property real minimumBodyHeight: noteEditor.font.pixelSize * 1.4 * 3
                     width: noteList.width
-                    height: 26 + Math.max(minimumBodyHeight, noteEditor.contentHeight)
+                    height: 34 + Math.max(minimumBodyHeight, noteEditor.contentHeight)
                     radius: root.cornerRadius
                     z: presetMenuOpen ? 10 : 0
                     color: root.noteCardBackground(modelData.color)
                     readonly property bool keyboardSelected: index === root.currentIndex
-                    border.color: keyboardSelected ? "#abc7ff" : root.noteCardBackground(modelData.color)
-                    border.width: keyboardSelected ? 2 : 1
+                    border.color: keyboardSelected ? Commons.Color.menu.border : root.noteCardBackground(modelData.color)
+                    border.width: keyboardSelected ? Style.normalBorderWidth : 1
                     readonly property bool noteControlsVisible:
-                        noteCardHover.hovered || presetMenuOpen || keyboardSelected
+                        noteCardHover.hovered || presetMenuOpen
 
                     TapHandler {
                         acceptedButtons: Qt.LeftButton
@@ -859,6 +859,7 @@ Item {
 
                     ColumnLayout {
                         anchors.fill: parent
+                        anchors.margins: 4
                         spacing: 0
 
                         Item {
