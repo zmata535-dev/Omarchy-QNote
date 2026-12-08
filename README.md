@@ -2,7 +2,7 @@
 
 A standalone Omarchy shell plugin for the QNote sticky notes panel. It includes
 the QNote panel and a bar widget that opens or closes it. Notes continue to use
-`~/.config/omarchy/column-control-notes.json`, so existing QNote notes remain
+`~/.config/omarchy/qnotes.json`, so existing QNote notes remain
 available.
 
 Install the plugin in `~/.config/omarchy/plugins/zm-qnote`, enable it in

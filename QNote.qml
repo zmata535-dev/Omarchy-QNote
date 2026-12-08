@@ -25,7 +25,7 @@ Item {
     property var noteItems: []
     signal notesSaved()
     signal notesSaveFailed(var error)
-    readonly property string storagePath: Quickshell.env("HOME") + "/.config/omarchy/column-control-notes.json"
+    readonly property string storagePath: Quickshell.env("HOME") + "/.config/omarchy/qnotes.json"
     width: targetScreen ? targetScreen.width : 0
     height: targetScreen ? targetScreen.height : 0
 
