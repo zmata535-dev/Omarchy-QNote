@@ -859,7 +859,7 @@ Item {
 
                     ColumnLayout {
                         anchors.fill: parent
-                        anchors.margins: 4
+                        anchors.margins: 2
                         spacing: 0
 
                         Item {
