@@ -57,6 +57,7 @@ Item {
         ensureNotes()
         notesLoaded = true
         if (opened && noteItems.length === 0) addNote()
+        else if (opened) focusFirstNoteBody()
     }
 
     QtObject {
@@ -197,6 +198,7 @@ Item {
             if (root.opened) {
                 root.focusPanel()
                 if (root.notesLoaded && root.noteItems.length === 0) root.addNote()
+                else if (root.notesLoaded) root.focusFirstNoteBody()
                 root.animateIntoSavedSide()
             }
         }
@@ -536,6 +538,19 @@ Item {
         Qt.callLater(function() {
             var card = noteList.itemAtIndex(selectedIndex)
             if (card) card.focusText()
+        })
+    }
+
+    function focusFirstNoteBody() {
+        if (!opened || !notesLoaded || !noteItems.length) return
+        service.qNoteCurrentIndex = 0
+        noteList.positionViewAtIndex(0, ListView.Contain)
+        Qt.callLater(function() {
+            Qt.callLater(function() {
+                if (!root.opened || root.currentIndex !== 0) return
+                var firstCard = noteList.itemAtIndex(0)
+                if (firstCard) firstCard.focusText()
+            })
         })
     }
 
