@@ -531,6 +531,13 @@ Item {
     }
 
     Shortcut {
+        sequence: "Ctrl+Tab"
+        context: Qt.ApplicationShortcut
+        enabled: root.opened
+        onActivated: root.navigateNotes(1)
+    }
+
+    Shortcut {
         sequence: "Return"
         context: Qt.ApplicationShortcut
         enabled: root.opened && !root.focusedNoteField
