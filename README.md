@@ -30,9 +30,10 @@ o.bind("SUPER + ALT + N", "Toggle QNote side", "omarchy-shell zm-qnote toggleSid
 ```
 
 When QNote is open, use **Up** and **Down** to select a note, **Ctrl+Tab** to
-move keyboard focus to the next focusable control, **Enter** to edit the selected
-note, **Page Up** or **Page Down** to scroll through the list, and **Escape** to
-close QNote.
+move keyboard focus to the next focusable control, and **Shift+Tab** to move it
+to the previous focusable control, such as a note's text box. Use **Enter** to
+edit the selected note, **Page Up** or **Page Down** to scroll through the list,
+and **Escape** to close QNote.
 Hover over a note to pin it; pinned notes stay at the top of the list.
 Use the ↔ button in the panel header to move QNote between the left and right
 side of the screen. The chosen side is saved in
