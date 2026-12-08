@@ -1219,6 +1219,69 @@ Item {
                             objectName: "qnote-body"
                             Layout.fillWidth: true
                             Layout.fillHeight: true
+                            ContextMenu.menu: Menu {
+                                popupType: Popup.Item
+                                padding: 4
+                                spacing: 2
+                                background: Rectangle {
+                                    color: Commons.Color.menu.background
+                                    radius: root.cornerRadius
+                                    border.width: Style.normalBorderWidth
+                                    border.color: Commons.Color.menu.border
+                                }
+
+                                MenuItem {
+                                    text: "Undo"
+                                    enabled: noteEditor.canUndo
+                                    font.family: Style.font.family
+                                    font.pixelSize: Style.font.caption
+                                    onTriggered: noteEditor.undo()
+                                }
+                                MenuItem {
+                                    text: "Redo"
+                                    enabled: noteEditor.canRedo
+                                    font.family: Style.font.family
+                                    font.pixelSize: Style.font.caption
+                                    onTriggered: noteEditor.redo()
+                                }
+                                MenuSeparator {}
+                                MenuItem {
+                                    text: "Cut"
+                                    enabled: !noteEditor.readOnly && noteEditor.selectedText.length > 0
+                                    font.family: Style.font.family
+                                    font.pixelSize: Style.font.caption
+                                    onTriggered: noteEditor.cut()
+                                }
+                                MenuItem {
+                                    text: "Copy"
+                                    enabled: noteEditor.selectedText.length > 0
+                                    font.family: Style.font.family
+                                    font.pixelSize: Style.font.caption
+                                    onTriggered: noteEditor.copy()
+                                }
+                                MenuItem {
+                                    text: "Paste"
+                                    enabled: !noteEditor.readOnly && noteEditor.canPaste
+                                    font.family: Style.font.family
+                                    font.pixelSize: Style.font.caption
+                                    onTriggered: noteEditor.paste()
+                                }
+                                MenuItem {
+                                    text: "Delete"
+                                    enabled: !noteEditor.readOnly && noteEditor.selectedText.length > 0
+                                    font.family: Style.font.family
+                                    font.pixelSize: Style.font.caption
+                                    onTriggered: noteEditor.remove(noteEditor.selectionStart, noteEditor.selectionEnd)
+                                }
+                                MenuSeparator {}
+                                MenuItem {
+                                    text: "Select All"
+                                    enabled: noteEditor.text.length > 0
+                                    font.family: Style.font.family
+                                    font.pixelSize: Style.font.caption
+                                    onTriggered: noteEditor.selectAll()
+                                }
+                            }
                             TapHandler {
                                 acceptedButtons: Qt.LeftButton
                                 onPressedChanged: {
