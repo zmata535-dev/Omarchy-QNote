@@ -40,11 +40,6 @@ Item {
         })
     }
 
-    function generatedTitle(text, index) {
-        var words = String(text || "").trim().split(/\s+/).filter(function(word) { return word.length > 0 })
-        return words.length ? words.slice(0, 3).join(" ").toUpperCase() : "Note " + (index + 1)
-    }
-
     function restoreNotes(raw) {
         var saved = []
         try {
@@ -308,12 +303,7 @@ Item {
             if (colorIndex >= 0) color = pastelPalette[colorIndex].color
             else if (!/^#[0-9a-fA-F]{6}$/.test(color)) color = pastelPalette[0].color
             var text = String(note.text || "")
-            var title = String(note.title || "")
-            var titleAuto = note.titleAuto === true || !title
-            if (!title || titleAuto) title = generatedTitle(text, index)
             return {
-                title: title,
-                titleAuto: titleAuto,
                 text: text,
                 color: color,
                 pinned: note.pinned === true,
@@ -342,11 +332,6 @@ Item {
         if (index < 0 || index >= noteItems.length) return
         var note = noteItems[index]
         note[field] = String(value)
-        if (field === "title") {
-            note.titleAuto = !note.title.trim() || note.title === generatedTitle(note.text, index)
-            if (note.titleAuto) note.title = generatedTitle(note.text, index)
-        }
-        else if (field === "text" && note.titleAuto) note.title = generatedTitle(note.text, index)
         service.qNoteCurrentIndex = index
         saveNotes()
     }
@@ -355,8 +340,6 @@ Item {
         if (index < 0 || index >= noteItems.length || colorIndex < 0 || colorIndex >= pastelPalette.length) return
         var updated = noteItems.slice(0)
         updated[index] = {
-            title: updated[index].title,
-            titleAuto: updated[index].titleAuto,
             text: updated[index].text,
             color: pastelPalette[colorIndex].color,
             pinned: updated[index].pinned === true,
@@ -372,8 +355,6 @@ Item {
         if (index < 0 || index >= noteItems.length) return
         var updated = noteItems.slice(0)
         updated[index] = {
-            title: updated[index].title,
-            titleAuto: updated[index].titleAuto,
             text: updated[index].text,
             color: updated[index].color,
             pinned: updated[index].pinned === true,
@@ -389,8 +370,6 @@ Item {
         if (index < 0 || index >= noteItems.length) return
         var updated = noteItems.slice(0)
         var note = {
-            title: updated[index].title,
-            titleAuto: updated[index].titleAuto,
             text: updated[index].text,
             color: updated[index].color,
             pinned: updated[index].pinned === true,
@@ -410,8 +389,7 @@ Item {
 
     function addNote() {
         var updated = noteItems.slice(0)
-        updated.push({ title: generatedTitle("", updated.length), titleAuto: true, text: "",
-            color: pastelPalette[1].color, pinned: false, textColorMode: 1 })
+        updated.push({ text: "", color: pastelPalette[1].color, pinned: false, textColorMode: 1 })
         noteItems = updated
         service.qNoteCurrentIndex = updated.length - 1
         saveNotes()
@@ -429,8 +407,6 @@ Item {
     function addClipboardNote(text) {
         var updated = noteItems.slice(0)
         updated.push({
-            title: generatedTitle(text, updated.length),
-            titleAuto: true,
             text: String(text || ""),
             color: clipboardNoteColor,
             pinned: false,
@@ -509,18 +485,11 @@ Item {
         if (!noteItems.length) return
         root.focusPanel()
 
-        var nextIndex = Math.max(0, Math.min(noteItems.length - 1, currentIndex))
-        var nextField = "title"
-        if (focusedNoteField && focusedNoteField.objectName === "qnote-title") {
-            nextField = "body"
-        } else if (focusedNoteField && focusedNoteField.objectName === "qnote-body") {
-            nextIndex = (nextIndex + 1) % noteItems.length
-        }
-
-        focusNoteControl(nextIndex, nextField)
+        var nextIndex = (Math.max(0, currentIndex) + 1) % noteItems.length
+        focusNoteControl(nextIndex)
     }
 
-    function focusNoteControl(index, field) {
+    function focusNoteControl(index) {
         if (!opened || !noteItems.length) return
         var targetIndex = Math.max(0, Math.min(noteItems.length - 1, index))
         service.qNoteCurrentIndex = targetIndex
@@ -531,8 +500,7 @@ Item {
                 noteList.positionViewAtIndex(targetIndex, ListView.Contain)
                 var card = noteList.itemAtIndex(targetIndex)
                 if (!card) return
-                if (field === "body") card.focusText()
-                else card.focusTitle()
+                card.focusText()
             })
         })
     }
@@ -544,7 +512,7 @@ Item {
         }
         root.focusPanel()
         var selectedIndex = Math.max(0, Math.min(noteItems.length - 1, currentIndex))
-        focusNoteControl(selectedIndex, "body")
+        focusNoteControl(selectedIndex)
     }
 
     function restoreNoteView() {
@@ -822,10 +790,6 @@ Item {
                     required property int index
                     required property var modelData
                     property string initialText: ""
-                    function focusTitle() {
-                        root.focusedNoteField = noteTitle
-                        noteTitle.forceActiveFocus()
-                    }
                     function focusText() {
                         root.focusedNoteField = noteEditor
                         noteEditor.forceActiveFocus()
@@ -927,49 +891,6 @@ Item {
                         Item {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 24
-
-                            ShellTextField {
-                                id: noteTitle
-                                objectName: "qnote-title"
-                                anchors.fill: parent
-                                z: 0
-                                TapHandler {
-                                    acceptedButtons: Qt.LeftButton
-                                    onPressedChanged: {
-                                        if (pressed) root.focusPanel()
-                                    }
-                                }
-                                implicitHeight: 23
-                                leftPadding: 4
-                                rightPadding: 4
-                                horizontalAlignment: Text.AlignLeft
-                                font.pixelSize: 10
-                                placeholderText: "Note title"
-                                text: noteItemCard.modelData.title || ""
-                                color: root.noteTextColor(noteItemCard.modelData)
-                                background: Rectangle {
-                                    color: root.noteFieldBackground(noteItemCard.modelData.color)
-                                    radius: root.cornerRadius
-                                    bottomLeftRadius: 0
-                                    bottomRightRadius: 0
-                                    border.width: 0
-                                }
-                                onActiveFocusChanged: {
-                                    root.setNoteFieldFocus(noteTitle, activeFocus)
-                                    if (activeFocus) {
-                                        root.focusPanel()
-                                        root.openPresetMenuIndex = -1
-                                        service.qNoteCurrentIndex = noteItemCard.index
-                                    }
-                                    else Qt.callLater(function() { service.flushQNoteSave() })
-                                }
-                                Keys.onPressed: function(event) { root.handleControlTab(event) }
-                                onTextChanged: if (activeFocus) {
-                                    root.updateNoteField(noteItemCard.index, "title", text)
-                                    if (noteItemCard.modelData.titleAuto)
-                                        noteTitle.text = noteItemCard.modelData.title
-                                }
-                            }
 
                             RowLayout {
                                 anchors.right: parent.right
@@ -1211,7 +1132,6 @@ Item {
                                     root.deleteNote(noteItemCard.index)
                                 }
                             }
-                            }
                         }
 
                         TextArea {
@@ -1219,67 +1139,78 @@ Item {
                             objectName: "qnote-body"
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            ContextMenu.menu: Menu {
+                            ContextMenu.menu: null
+                            TapHandler {
+                                acceptedButtons: Qt.RightButton
+                                onTapped: function(eventPoint, button) {
+                                    var point = noteEditor.mapToItem(noteItemCard, eventPoint.position)
+                                    bodyContextMenu.popup(point.x, point.y)
+                                }
+                            }
+                            Popup {
+                                id: bodyContextMenu
+                                parent: noteItemCard
                                 popupType: Popup.Window
-                                padding: 4
-                                spacing: 2
+                                width: 148
+                                padding: 5
+                                closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
                                 background: Rectangle {
                                     color: Commons.Color.menu.background
                                     radius: root.cornerRadius
                                     border.width: Style.normalBorderWidth
                                     border.color: Commons.Color.menu.border
                                 }
-
-                                MenuItem {
-                                    text: "Undo"
-                                    enabled: noteEditor.canUndo
-                                    font.family: Style.font.family
-                                    font.pixelSize: Style.font.caption
-                                    onTriggered: noteEditor.undo()
-                                }
-                                MenuItem {
-                                    text: "Redo"
-                                    enabled: noteEditor.canRedo
-                                    font.family: Style.font.family
-                                    font.pixelSize: Style.font.caption
-                                    onTriggered: noteEditor.redo()
-                                }
-                                MenuSeparator {}
-                                MenuItem {
-                                    text: "Cut"
-                                    enabled: !noteEditor.readOnly && noteEditor.selectedText.length > 0
-                                    font.family: Style.font.family
-                                    font.pixelSize: Style.font.caption
-                                    onTriggered: noteEditor.cut()
-                                }
-                                MenuItem {
-                                    text: "Copy"
-                                    enabled: noteEditor.selectedText.length > 0
-                                    font.family: Style.font.family
-                                    font.pixelSize: Style.font.caption
-                                    onTriggered: noteEditor.copy()
-                                }
-                                MenuItem {
-                                    text: "Paste"
-                                    enabled: !noteEditor.readOnly && noteEditor.canPaste
-                                    font.family: Style.font.family
-                                    font.pixelSize: Style.font.caption
-                                    onTriggered: noteEditor.paste()
-                                }
-                                MenuItem {
-                                    text: "Delete"
-                                    enabled: !noteEditor.readOnly && noteEditor.selectedText.length > 0
-                                    font.family: Style.font.family
-                                    font.pixelSize: Style.font.caption
-                                    onTriggered: noteEditor.remove(noteEditor.selectionStart, noteEditor.selectionEnd)
-                                }
-                                MenuSeparator {}
-                                MenuItem {
-                                    text: "Select All"
-                                    enabled: noteEditor.text.length > 0
-                                    font.family: Style.font.family
-                                    font.pixelSize: Style.font.caption
-                                    onTriggered: noteEditor.selectAll()
+                                contentItem: Column {
+                                    spacing: 1
+                                    Repeater {
+                                        model: [
+                                            { label: "Undo", action: "undo" },
+                                            { label: "Redo", action: "redo" },
+                                            { label: "Cut", action: "cut" },
+                                            { label: "Copy", action: "copy" },
+                                            { label: "Paste", action: "paste" },
+                                            { label: "Delete", action: "delete" },
+                                            { label: "Select All", action: "selectAll" }
+                                        ]
+                                        delegate: ShellButton {
+                                            id: contextMenuButton
+                                            required property var modelData
+                                            width: bodyContextMenu.width - bodyContextMenu.leftPadding - bodyContextMenu.rightPadding
+                                            height: Style.font.caption + 10
+                                            enabled: modelData.action === "undo" ? noteEditor.canUndo
+                                                : modelData.action === "redo" ? noteEditor.canRedo
+                                                : modelData.action === "cut" || modelData.action === "delete" ? !noteEditor.readOnly && noteEditor.selectedText.length > 0
+                                                : modelData.action === "copy" ? noteEditor.selectedText.length > 0
+                                                : modelData.action === "paste" ? !noteEditor.readOnly && noteEditor.canPaste
+                                                : noteEditor.text.length > 0
+                                            background: Rectangle {
+                                                radius: root.cornerRadius
+                                                color: parent.hovered ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+                                            }
+                                            contentItem: Text {
+                                                textFormat: Text.PlainText
+                                                text: modelData.label
+                                                color: contextMenuButton.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35)
+                                                font.family: Style.font.family
+                                                font.pixelSize: Style.font.caption
+                                                horizontalAlignment: Text.AlignLeft
+                                                verticalAlignment: Text.AlignVCenter
+                                                leftPadding: 7
+                                            }
+                                            onClicked: {
+                                                switch (modelData.action) {
+                                                case "undo": noteEditor.undo(); break
+                                                case "redo": noteEditor.redo(); break
+                                                case "cut": noteEditor.cut(); break
+                                                case "copy": noteEditor.copy(); break
+                                                case "paste": noteEditor.paste(); break
+                                                case "delete": noteEditor.remove(noteEditor.selectionStart, noteEditor.selectionEnd); break
+                                                case "selectAll": noteEditor.selectAll(); break
+                                                }
+                                                bodyContextMenu.close()
+                                            }
+                                        }
+                                    }
                                 }
                             }
                             TapHandler {
@@ -1314,8 +1245,6 @@ Item {
                             Keys.onPressed: function(event) { root.handleControlTab(event) }
                             onTextChanged: if (activeFocus) {
                                 root.updateNoteField(noteItemCard.index, "text", text)
-                                if (noteItemCard.modelData.titleAuto)
-                                    noteTitle.text = noteItemCard.modelData.title
                             }
                         }
                     }
