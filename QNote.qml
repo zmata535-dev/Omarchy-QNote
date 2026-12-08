@@ -516,14 +516,23 @@ Item {
             nextIndex = (nextIndex + 1) % noteItems.length
         }
 
-        service.qNoteCurrentIndex = nextIndex
-        noteList.positionViewAtIndex(nextIndex, ListView.Contain)
+        focusNoteControl(nextIndex, nextField)
+    }
+
+    function focusNoteControl(index, field) {
+        if (!opened || !noteItems.length) return
+        var targetIndex = Math.max(0, Math.min(noteItems.length - 1, index))
+        service.qNoteCurrentIndex = targetIndex
+        noteList.positionViewAtIndex(targetIndex, ListView.Contain)
         Qt.callLater(function() {
-            if (!root.opened || root.currentIndex !== nextIndex) return
-            var card = noteList.itemAtIndex(nextIndex)
-            if (!card) return
-            if (nextField === "body") card.focusText()
-            else card.focusTitle()
+            Qt.callLater(function() {
+                if (!root.opened || root.currentIndex !== targetIndex) return
+                noteList.positionViewAtIndex(targetIndex, ListView.Contain)
+                var card = noteList.itemAtIndex(targetIndex)
+                if (!card) return
+                if (field === "body") card.focusText()
+                else card.focusTitle()
+            })
         })
     }
 
@@ -534,24 +543,12 @@ Item {
         }
         root.focusPanel()
         var selectedIndex = Math.max(0, Math.min(noteItems.length - 1, currentIndex))
-        noteList.positionViewAtIndex(selectedIndex, ListView.Contain)
-        Qt.callLater(function() {
-            var card = noteList.itemAtIndex(selectedIndex)
-            if (card) card.focusText()
-        })
+        focusNoteControl(selectedIndex, "body")
     }
 
     function focusFirstNoteBody() {
         if (!opened || !notesLoaded || !noteItems.length) return
-        service.qNoteCurrentIndex = 0
-        noteList.positionViewAtIndex(0, ListView.Contain)
-        Qt.callLater(function() {
-            Qt.callLater(function() {
-                if (!root.opened || root.currentIndex !== 0) return
-                var firstCard = noteList.itemAtIndex(0)
-                if (firstCard) firstCard.focusText()
-            })
-        })
+        focusNoteControl(0, "body")
     }
 
     function scrollNoteList(direction) {
