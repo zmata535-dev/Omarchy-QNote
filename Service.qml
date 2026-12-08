@@ -64,7 +64,7 @@ Item {
       if (root.unloadPending) return
       root.unloadPending = true
       unloadFallback.start()
-      root.qNote.saveNotes()
+      root.qNote.flushNotesSave()
     })
   }
 

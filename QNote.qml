@@ -64,7 +64,7 @@ Item {
         property string activeWindowId: ""
         property var workspaces: []
         property string raisedCardModule: "qnote"
-        function flushQNoteSave() { root.saveNotes() }
+        function flushQNoteSave() { root.flushNotesSave() }
         function closeQNote() { root.opened = false; root.hiddenByHotCorner = false; root.targetScreen = null }
         function raiseCardModule(module) { raisedCardModule = module }
     }
@@ -135,6 +135,11 @@ Item {
     }
 
     function saveNotes() {
+        notesSaveTimer.restart()
+    }
+
+    function flushNotesSave() {
+        notesSaveTimer.stop()
         notesFile.setText(JSON.stringify(noteItems, null, 2) + "\n")
     }
 
@@ -159,6 +164,13 @@ Item {
         onLoadFailed: root.restoreNotes("[]")
         onSaved: root.notesSaved()
         onSaveFailed: function(error) { root.notesSaveFailed(error) }
+    }
+
+    Timer {
+        id: notesSaveTimer
+        interval: 250
+        repeat: false
+        onTriggered: root.flushNotesSave()
     }
 
     Process {
