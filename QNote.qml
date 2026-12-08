@@ -1123,7 +1123,7 @@ Item {
                                 implicitWidth: 22
                                 implicitHeight: 23
                                 font.pixelSize: 12
-                                text: "󰆴"
+                                text: "󰩺"
                                 opacity: 1
                                 enabled: noteItemCard.noteControlsVisible
                                 background: Rectangle {
