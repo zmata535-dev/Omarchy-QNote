@@ -265,7 +265,7 @@ Item {
             saved = [{ text: service.qNoteLegacyText, color: pastelPalette[1].color }]
         var previousPalette = ["#293d59", "#403552", "#543742", "#594333", "#514a2b", "#2d493f"]
         var legacyLightPalette = ["#dceafa", "#e8e0f5", "#f5dfe6", "#f5e2d2", "#f4edc9", "#d9eee5"]
-        noteItems = saved.map(function(note, index) {
+        var normalizedNotes = saved.map(function(note, index) {
             var color = String(note.color || pastelPalette[1].color)
             var colorIndex = -1
             for (var i = 0; i < pastelPalette.length; i++)
@@ -283,9 +283,12 @@ Item {
                 titleAuto: titleAuto,
                 text: text,
                 color: color,
+                pinned: note.pinned === true,
                 textColorMode: noteTextColorMode(note, color)
             }
         })
+        noteItems = normalizedNotes.filter(function(note) { return note.pinned })
+            .concat(normalizedNotes.filter(function(note) { return !note.pinned }))
         service.qNoteCurrentIndex = noteItems.length
             ? Math.max(0, Math.min(service.qNoteCurrentIndex, noteItems.length - 1)) : 0
         service.qNoteInitialized = true
@@ -323,6 +326,7 @@ Item {
             titleAuto: updated[index].titleAuto,
             text: updated[index].text,
             color: pastelPalette[colorIndex].color,
+            pinned: updated[index].pinned === true,
             textColorMode: noteTextColorMode(updated[index])
         }
         replaceNotesPreservingScroll(updated)
@@ -339,6 +343,7 @@ Item {
             titleAuto: updated[index].titleAuto,
             text: updated[index].text,
             color: updated[index].color,
+            pinned: updated[index].pinned === true,
             textColorMode: (noteTextColorMode(updated[index]) + 1) % 3
         }
         replaceNotesPreservingScroll(updated)
@@ -347,10 +352,33 @@ Item {
         service.flushQNoteSave()
     }
 
+    function toggleNotePinned(index) {
+        if (index < 0 || index >= noteItems.length) return
+        var updated = noteItems.slice(0)
+        var note = {
+            title: updated[index].title,
+            titleAuto: updated[index].titleAuto,
+            text: updated[index].text,
+            color: updated[index].color,
+            pinned: updated[index].pinned === true,
+            textColorMode: updated[index].textColorMode
+        }
+        note.pinned = note.pinned !== true
+        updated.splice(index, 1)
+        var insertIndex = 0
+        while (insertIndex < updated.length && updated[insertIndex].pinned === true)
+            insertIndex++
+        updated.splice(insertIndex, 0, note)
+        replaceNotesPreservingScroll(updated)
+        service.qNoteCurrentIndex = insertIndex
+        saveNotes()
+        service.flushQNoteSave()
+    }
+
     function addNote() {
         var updated = noteItems.slice(0)
         updated.push({ title: generatedTitle("", updated.length), titleAuto: true, text: "",
-            color: pastelPalette[1].color, textColorMode: 1 })
+            color: pastelPalette[1].color, pinned: false, textColorMode: 1 })
         noteItems = updated
         service.qNoteCurrentIndex = updated.length - 1
         saveNotes()
@@ -372,6 +400,7 @@ Item {
             titleAuto: true,
             text: String(text || ""),
             color: clipboardNoteColor,
+            pinned: false,
             textColorMode: 0
         })
         noteItems = updated
@@ -659,7 +688,6 @@ Item {
                 anchors.fill: parent
                 clip: true
                 spacing: 8
-                leftMargin: 12
                 model: root.noteItems
                 boundsBehavior: Flickable.StopAtBounds
 
@@ -696,7 +724,7 @@ Item {
                     }
                     readonly property bool presetMenuOpen: root.openPresetMenuIndex === index
                     readonly property real minimumBodyHeight: noteEditor.font.pixelSize * 1.4 * 3
-                    width: noteList.width - noteList.leftMargin
+                    width: noteList.width
                     height: 26 + Math.max(minimumBodyHeight, noteEditor.contentHeight)
                     radius: root.cornerRadius
                     z: presetMenuOpen ? 10 : 0
@@ -758,7 +786,7 @@ Item {
                                     required property int index
                                     width: (presetList.width - presetList.columnSpacing) / 2
                                     height: 22
-                                    font.pixelSize: 9
+                                    font.pixelSize: Style.font.caption
                                     text: modelData.name
                                     background: Rectangle { radius: root.cornerRadius; color: root.noteBackground(modelData.color); border.width: 0 }
                                     onClicked: noteItemCard.choosePreset(index)
@@ -893,6 +921,31 @@ Item {
                                     parent: textColorButton
                                     visible: textColorButton.hovered
                                     text: "Text color: " + root.noteTextColorName(noteItemCard.modelData) + " · click to cycle"
+                                }
+                            }
+
+                            ShellButton {
+                                id: notePinButton
+                                Layout.preferredWidth: 22
+                                implicitWidth: 22
+                                implicitHeight: 23
+                                font.pixelSize: 12
+                                focusPolicy: Qt.NoFocus
+                                text: "󰐃"
+                                selected: noteItemCard.modelData.pinned === true
+                                enabled: noteItemCard.noteControlsVisible
+                                background: Rectangle {
+                                    radius: root.cornerRadius
+                                    color: root.noteControlBackground(noteItemCard.modelData.color,
+                                        noteItemCard.noteControlsVisible, notePinButton.hovered,
+                                        noteItemCard.modelData.pinned === true)
+                                    border.width: 0
+                                }
+                                onClicked: root.toggleNotePinned(noteItemCard.index)
+                                ShellToolTip {
+                                    parent: notePinButton
+                                    visible: notePinButton.hovered
+                                    text: noteItemCard.modelData.pinned === true ? "Unpin note" : "Pin note"
                                 }
                             }
 
