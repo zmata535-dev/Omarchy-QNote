@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "zm-qnote",
+  "name": "QNote",
+  "version": "1.0.0",
+  "author": "zm",
+  "description": "A standalone sticky notes panel for Omarchy.",
+  "kinds": ["service", "bar-widget"],
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "QNote",
+    "description": "Open your sticky notes.",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
