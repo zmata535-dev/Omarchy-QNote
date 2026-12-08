@@ -31,6 +31,15 @@ Item {
     width: targetScreen ? targetScreen.width : 0
     height: targetScreen ? targetScreen.height : 0
 
+    onCurrentIndexChanged: {
+        if (!opened || !notesLoaded || !noteItems.length) return
+        var selectedIndex = Math.max(0, Math.min(noteItems.length - 1, currentIndex))
+        Qt.callLater(function() {
+            if (root.opened && root.currentIndex === selectedIndex)
+                noteList.positionViewAtIndex(selectedIndex, ListView.Contain)
+        })
+    }
+
     function generatedTitle(text, index) {
         var words = String(text || "").trim().split(/\s+/).filter(function(word) { return word.length > 0 })
         return words.length ? words.slice(0, 3).join(" ").toUpperCase() : "Note " + (index + 1)
