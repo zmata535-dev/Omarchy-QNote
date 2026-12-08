@@ -164,6 +164,7 @@ Item {
             if (!root.targetScreen) root.targetScreen = root.focusedScreen()
             root.opened = !!root.targetScreen
             if (root.opened) {
+                root.focusPanel()
                 if (root.notesLoaded && root.noteItems.length === 0) root.addNote()
                 root.openFromOppositeSide()
             }
@@ -430,6 +431,70 @@ Item {
         })
     }
 
+    function navigateNotes(direction) {
+        if (!noteItems.length) return
+        root.releaseNoteKeyboardFocus()
+        root.focusPanel()
+        var nextIndex = Math.max(0, Math.min(noteItems.length - 1, currentIndex + direction))
+        service.qNoteCurrentIndex = nextIndex
+        noteList.positionViewAtIndex(nextIndex, ListView.Contain)
+    }
+
+    function focusSelectedNote() {
+        if (!noteItems.length) {
+            root.addNote()
+            return
+        }
+        root.focusPanel()
+        var selectedIndex = Math.max(0, Math.min(noteItems.length - 1, currentIndex))
+        noteList.positionViewAtIndex(selectedIndex, ListView.Contain)
+        Qt.callLater(function() {
+            var card = noteList.itemAtIndex(selectedIndex)
+            if (card) card.focusText()
+        })
+    }
+
+    function scrollNoteList(direction) {
+        var maxContentY = Math.max(0, noteList.contentHeight - noteList.height)
+        var step = Math.max(80, Math.round(noteList.height * 0.8))
+        noteList.contentY = Math.max(0, Math.min(maxContentY, noteList.contentY + direction * step))
+    }
+
+    Shortcut {
+        sequence: "Up"
+        context: Qt.ApplicationShortcut
+        enabled: root.opened && !root.focusedNoteField
+        onActivated: root.navigateNotes(-1)
+    }
+
+    Shortcut {
+        sequence: "Down"
+        context: Qt.ApplicationShortcut
+        enabled: root.opened && !root.focusedNoteField
+        onActivated: root.navigateNotes(1)
+    }
+
+    Shortcut {
+        sequence: "Return"
+        context: Qt.ApplicationShortcut
+        enabled: root.opened && !root.focusedNoteField
+        onActivated: root.focusSelectedNote()
+    }
+
+    Shortcut {
+        sequence: "PageUp"
+        context: Qt.ApplicationShortcut
+        enabled: root.opened && !root.focusedNoteField
+        onActivated: root.scrollNoteList(-1)
+    }
+
+    Shortcut {
+        sequence: "PageDown"
+        context: Qt.ApplicationShortcut
+        enabled: root.opened && !root.focusedNoteField
+        onActivated: root.scrollNoteList(1)
+    }
+
     Shortcut {
         sequence: "Escape"
         context: Qt.ApplicationShortcut
@@ -636,7 +701,8 @@ Item {
                     radius: root.cornerRadius
                     z: presetMenuOpen ? 10 : 0
                     color: root.noteCardBackground(modelData.color)
-                    border.color: root.noteCardBackground(modelData.color)
+                    border.color: index === root.currentIndex && !root.focusedNoteField
+                        ? "#abc7ff" : root.noteCardBackground(modelData.color)
                     border.width: 1
                     readonly property bool noteControlsVisible:
                         noteCardHover.hovered || presetMenuOpen
@@ -1005,14 +1071,6 @@ Item {
                     target: noteList
                     fadeColor: "#ee111722"
                     fadeHeight: 14
-                }
-
-                ScrollBar.vertical: ScrollBar {
-                    parent: noteListContainer
-                    anchors.top: noteList.top
-                    anchors.left: noteList.left
-                    anchors.bottom: noteList.bottom
-                    onPressedChanged: if (pressed) root.raisePanel()
                 }
 
                 MouseArea {

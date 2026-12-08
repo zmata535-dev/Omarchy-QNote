@@ -18,3 +18,6 @@ The panel can also be controlled from the command line:
 ```sh
 omarchy-shell zm-qnote toggle
 ```
+
+When QNote is open, use **Up** and **Down** to select a note, **Enter** to edit
+the selected note, and **Page Up** or **Page Down** to scroll through the list.
