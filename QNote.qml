@@ -1220,7 +1220,7 @@ Item {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             ContextMenu.menu: Menu {
-                                popupType: Popup.Item
+                                popupType: Popup.Window
                                 padding: 4
                                 spacing: 2
                                 background: Rectangle {
