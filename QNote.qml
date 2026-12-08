@@ -26,6 +26,8 @@ Item {
     signal notesSaved()
     signal notesSaveFailed(var error)
     readonly property string storagePath: Quickshell.env("HOME") + "/.config/omarchy/qnotes.json"
+    readonly property string settingsPath: Quickshell.env("HOME") + "/.config/omarchy/qnote-settings.json"
+    property bool noteOnRight: true
     width: targetScreen ? targetScreen.width : 0
     height: targetScreen ? targetScreen.height : 0
 
@@ -109,7 +111,7 @@ Item {
     function toggleVisibilityFromHotCorner() {
         if (!opened || closing) return false
         hiddenByHotCorner = !hiddenByHotCorner
-        if (!hiddenByHotCorner) openFromOppositeSide()
+        if (!hiddenByHotCorner) animateIntoSavedSide()
         return true
     }
 
@@ -136,6 +138,33 @@ Item {
         notesFile.setText(JSON.stringify(noteItems, null, 2) + "\n")
     }
 
+    function savePlacement() {
+        placementFile.setText(JSON.stringify({ noteOnRight: noteOnRight }, null, 2) + "\n")
+    }
+
+    function restorePlacement(raw) {
+        try {
+            var parsed = JSON.parse(String(raw || "{}"))
+            if (parsed && typeof parsed.noteOnRight === "boolean") noteOnRight = parsed.noteOnRight
+        } catch (e) {
+            console.warn("QNote could not read saved placement:", e)
+        }
+    }
+
+    function targetSideX() {
+        return noteOnRight ? Math.max(0, root.width - noteCard.width - 2) : 2
+    }
+
+    function toggleNoteSide() {
+        noteOnRight = !noteOnRight
+        savePlacement()
+        openTargetX = targetSideX()
+        if (opened && !closing) {
+            slideIn.to = openTargetX
+            slideIn.restart()
+        }
+    }
+
     function copyNote(text) {
         Quickshell.execDetached(["bash", "-c", "printf '%s' \"$1\" | wl-copy", "qnote-copy", String(text || "")])
     }
@@ -149,6 +178,19 @@ Item {
         onLoadFailed: root.restoreNotes("[]")
         onSaved: root.notesSaved()
         onSaveFailed: function(error) { root.notesSaveFailed(error) }
+    }
+
+    FileView {
+        id: placementFile
+        path: root.settingsPath
+        watchChanges: false
+        printErrors: false
+        onLoaded: {
+            root.restorePlacement(text())
+            if (root.opened) root.animateIntoSavedSide()
+        }
+        onLoadFailed: {}
+        onSaveFailed: function(error) { console.warn("QNote could not save placement:", error) }
     }
 
     Process {
@@ -166,7 +208,7 @@ Item {
             if (root.opened) {
                 root.focusPanel()
                 if (root.notesLoaded && root.noteItems.length === 0) root.addNote()
-                root.openFromOppositeSide()
+                root.animateIntoSavedSide()
             }
         }
     }
@@ -441,20 +483,16 @@ Item {
         hiddenByHotCorner = false
         if (!opened || closing) return
         closing = true
-        exitX = root.width + 12
+        exitX = noteOnRight ? root.width + 12 : -noteCard.width - 12
         slideOut.to = exitX
         slideOut.start()
     }
 
-    function positionOppositeFocusedWindow() {
-        openTargetX = Math.max(0, root.width - noteCard.width - 2)
-    }
-
-    function openFromOppositeSide() {
+    function animateIntoSavedSide() {
         Qt.callLater(function() {
             if (!root.opened || !root.targetScreen || root.closing || root.width <= 0 || noteCard.width <= 0) return
-            root.positionOppositeFocusedWindow()
-            root.cardX = root.width + 12
+            root.openTargetX = root.targetSideX()
+            root.cardX = root.noteOnRight ? root.width + 12 : -noteCard.width - 12
             slideIn.to = root.openTargetX
             slideIn.restart()
         })
@@ -556,11 +594,14 @@ Item {
 
     Component.onCompleted: {
         if (notesFile.loaded) restoreNotes(notesFile.text())
+        if (placementFile.loaded) restorePlacement(placementFile.text())
     }
 
     onWidthChanged: {
-        if (opened && targetScreen && !closing && !slideIn.running && cardX !== openTargetX)
-            openFromOppositeSide()
+        if (opened && targetScreen && !closing && !slideIn.running) {
+            openTargetX = targetSideX()
+            cardX = openTargetX
+        }
     }
 
     PanelWindow {
@@ -640,6 +681,27 @@ Item {
                 }
 
                 Item { Layout.fillWidth: true }
+
+                ShellButton {
+                    id: sideToggleButton
+                    Layout.preferredWidth: 24
+                    implicitWidth: 24
+                    implicitHeight: 23
+                    font.pixelSize: 14
+                    text: "↔"
+                    ShellToolTip {
+                        parent: sideToggleButton
+                        visible: sideToggleButton.hovered
+                        text: root.noteOnRight ? "Move to left side" : "Move to right side"
+                    }
+                    background: Rectangle {
+                        radius: root.cornerRadius
+                        color: parent.hovered ? "#273650" : "#161d2a"
+                        border.width: 1
+                        border.color: parent.hovered ? "#abc7ff" : "#2b364a"
+                    }
+                    onClicked: root.toggleNoteSide()
+                }
 
                 ShellButton {
                     Layout.preferredWidth: 24
