@@ -1155,10 +1155,15 @@ Item {
                                     text: "Undo"
                                     enabled: noteEditor.canUndo
                                     height: Style.font.caption + 12
+                                    background: Rectangle {
+                                        color: parent.highlighted ? Commons.Color.menu.selectedBackground : "transparent"
+                                        radius: root.cornerRadius
+                                    }
                                     contentItem: Text {
                                         textFormat: Text.PlainText
                                         text: parent.text
-                                        color: parent.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35)
+                                        color: parent.highlighted ? Commons.Color.menu.selectedText
+                                            : (parent.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35))
                                         font.family: Style.font.family
                                         font.pixelSize: Style.font.caption
                                         verticalAlignment: Text.AlignVCenter
@@ -1170,10 +1175,15 @@ Item {
                                     text: "Redo"
                                     enabled: noteEditor.canRedo
                                     height: Style.font.caption + 12
+                                    background: Rectangle {
+                                        color: parent.highlighted ? Commons.Color.menu.selectedBackground : "transparent"
+                                        radius: root.cornerRadius
+                                    }
                                     contentItem: Text {
                                         textFormat: Text.PlainText
                                         text: parent.text
-                                        color: parent.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35)
+                                        color: parent.highlighted ? Commons.Color.menu.selectedText
+                                            : (parent.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35))
                                         font.family: Style.font.family
                                         font.pixelSize: Style.font.caption
                                         verticalAlignment: Text.AlignVCenter
@@ -1186,10 +1196,15 @@ Item {
                                     text: "Cut"
                                     enabled: !noteEditor.readOnly && noteEditor.selectedText.length > 0
                                     height: Style.font.caption + 12
+                                    background: Rectangle {
+                                        color: parent.highlighted ? Commons.Color.menu.selectedBackground : "transparent"
+                                        radius: root.cornerRadius
+                                    }
                                     contentItem: Text {
                                         textFormat: Text.PlainText
                                         text: parent.text
-                                        color: parent.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35)
+                                        color: parent.highlighted ? Commons.Color.menu.selectedText
+                                            : (parent.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35))
                                         font.family: Style.font.family
                                         font.pixelSize: Style.font.caption
                                         verticalAlignment: Text.AlignVCenter
@@ -1201,10 +1216,15 @@ Item {
                                     text: "Copy"
                                     enabled: noteEditor.selectedText.length > 0
                                     height: Style.font.caption + 12
+                                    background: Rectangle {
+                                        color: parent.highlighted ? Commons.Color.menu.selectedBackground : "transparent"
+                                        radius: root.cornerRadius
+                                    }
                                     contentItem: Text {
                                         textFormat: Text.PlainText
                                         text: parent.text
-                                        color: parent.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35)
+                                        color: parent.highlighted ? Commons.Color.menu.selectedText
+                                            : (parent.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35))
                                         font.family: Style.font.family
                                         font.pixelSize: Style.font.caption
                                         verticalAlignment: Text.AlignVCenter
@@ -1216,10 +1236,15 @@ Item {
                                     text: "Paste"
                                     enabled: !noteEditor.readOnly && noteEditor.canPaste
                                     height: Style.font.caption + 12
+                                    background: Rectangle {
+                                        color: parent.highlighted ? Commons.Color.menu.selectedBackground : "transparent"
+                                        radius: root.cornerRadius
+                                    }
                                     contentItem: Text {
                                         textFormat: Text.PlainText
                                         text: parent.text
-                                        color: parent.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35)
+                                        color: parent.highlighted ? Commons.Color.menu.selectedText
+                                            : (parent.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35))
                                         font.family: Style.font.family
                                         font.pixelSize: Style.font.caption
                                         verticalAlignment: Text.AlignVCenter
@@ -1231,10 +1256,15 @@ Item {
                                     text: "Delete"
                                     enabled: !noteEditor.readOnly && noteEditor.selectedText.length > 0
                                     height: Style.font.caption + 12
+                                    background: Rectangle {
+                                        color: parent.highlighted ? Commons.Color.menu.selectedBackground : "transparent"
+                                        radius: root.cornerRadius
+                                    }
                                     contentItem: Text {
                                         textFormat: Text.PlainText
                                         text: parent.text
-                                        color: parent.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35)
+                                        color: parent.highlighted ? Commons.Color.menu.selectedText
+                                            : (parent.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35))
                                         font.family: Style.font.family
                                         font.pixelSize: Style.font.caption
                                         verticalAlignment: Text.AlignVCenter
@@ -1247,10 +1277,15 @@ Item {
                                     text: "Select All"
                                     enabled: noteEditor.text.length > 0
                                     height: Style.font.caption + 12
+                                    background: Rectangle {
+                                        color: parent.highlighted ? Commons.Color.menu.selectedBackground : "transparent"
+                                        radius: root.cornerRadius
+                                    }
                                     contentItem: Text {
                                         textFormat: Text.PlainText
                                         text: parent.text
-                                        color: parent.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35)
+                                        color: parent.highlighted ? Commons.Color.menu.selectedText
+                                            : (parent.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35))
                                         font.family: Style.font.family
                                         font.pixelSize: Style.font.caption
                                         verticalAlignment: Text.AlignVCenter
