@@ -604,7 +604,7 @@ Item {
         WlrLayershell.namespace: "column-control-qnote"
         WlrLayershell.keyboardFocus: root.opened && root.focusedNoteField && notePanelHover.hovered
             ? WlrKeyboardFocus.Exclusive
-            : (root.opened ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None)
+            : (root.opened && root.cardFocused ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None)
         mask: Region { Region { item: noteCard } }
 
     Ui.BorderSurface {
