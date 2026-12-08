@@ -19,6 +19,8 @@ The panel can also be controlled from the command line:
 omarchy-shell zm-qnote toggle
 ```
 
+Press **Super+Alt+N** to switch the saved panel side without opening QNote.
+
 When QNote is open, use **Up** and **Down** to select a note, **Enter** to edit
 the selected note, and **Page Up** or **Page Down** to scroll through the list.
 Hover over a note to pin it; pinned notes stay at the top of the list.

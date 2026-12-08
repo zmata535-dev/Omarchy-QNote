@@ -20,14 +20,14 @@ Item {
     property bool hiddenByHotCorner: false
     property bool notesLoaded: false
     property bool openPending: false
+    property var placementService: null
     property var targetScreen: null
     property int currentIndex: 0
     property var noteItems: []
     signal notesSaved()
     signal notesSaveFailed(var error)
     readonly property string storagePath: Quickshell.env("HOME") + "/.config/omarchy/qnotes.json"
-    readonly property string settingsPath: Quickshell.env("HOME") + "/.config/omarchy/qnote-settings.json"
-    property bool noteOnRight: true
+    property bool noteOnRight: placementService ? placementService.noteOnRight : true
     width: targetScreen ? targetScreen.width : 0
     height: targetScreen ? targetScreen.height : 0
 
@@ -138,31 +138,12 @@ Item {
         notesFile.setText(JSON.stringify(noteItems, null, 2) + "\n")
     }
 
-    function savePlacement() {
-        placementFile.setText(JSON.stringify({ noteOnRight: noteOnRight }, null, 2) + "\n")
-    }
-
-    function restorePlacement(raw) {
-        try {
-            var parsed = JSON.parse(String(raw || "{}"))
-            if (parsed && typeof parsed.noteOnRight === "boolean") noteOnRight = parsed.noteOnRight
-        } catch (e) {
-            console.warn("QNote could not read saved placement:", e)
-        }
-    }
-
     function targetSideX() {
         return noteOnRight ? Math.max(0, root.width - noteCard.width - 2) : 2
     }
 
     function toggleNoteSide() {
-        noteOnRight = !noteOnRight
-        savePlacement()
-        openTargetX = targetSideX()
-        if (opened && !closing) {
-            slideIn.to = openTargetX
-            slideIn.restart()
-        }
+        if (placementService) placementService.toggleQNoteSide()
     }
 
     function copyNote(text) {
@@ -178,19 +159,6 @@ Item {
         onLoadFailed: root.restoreNotes("[]")
         onSaved: root.notesSaved()
         onSaveFailed: function(error) { root.notesSaveFailed(error) }
-    }
-
-    FileView {
-        id: placementFile
-        path: root.settingsPath
-        watchChanges: false
-        printErrors: false
-        onLoaded: {
-            root.restorePlacement(text())
-            if (root.opened) root.animateIntoSavedSide()
-        }
-        onLoadFailed: {}
-        onSaveFailed: function(error) { console.warn("QNote could not save placement:", error) }
     }
 
     Process {
@@ -594,7 +562,14 @@ Item {
 
     Component.onCompleted: {
         if (notesFile.loaded) restoreNotes(notesFile.text())
-        if (placementFile.loaded) restorePlacement(placementFile.text())
+    }
+
+    onNoteOnRightChanged: {
+        openTargetX = targetSideX()
+        if (opened && !closing) {
+            slideIn.to = openTargetX
+            slideIn.restart()
+        }
     }
 
     onWidthChanged: {

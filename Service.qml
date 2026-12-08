@@ -8,7 +8,23 @@ Item {
 
   property bool qNoteLoaded: false
   property bool unloadPending: false
+  property bool noteOnRight: true
   readonly property var qNote: qNoteLoader.item
+  readonly property string placementPath: Quickshell.env("HOME") + "/.config/omarchy/qnote-settings.json"
+
+  function restorePlacement(raw) {
+    try {
+      const saved = JSON.parse(String(raw || "{}"))
+      if (saved && typeof saved.noteOnRight === "boolean") noteOnRight = saved.noteOnRight
+    } catch (error) {
+      console.warn("QNote could not read saved placement:", error)
+    }
+  }
+
+  function toggleQNoteSide() {
+    noteOnRight = !noteOnRight
+    placementFile.setText(JSON.stringify({ noteOnRight: noteOnRight }, null, 2) + "\n")
+  }
 
   QtObject {
     id: overlayStackService
@@ -61,7 +77,21 @@ Item {
 
   Component {
     id: qNoteComponent
-    QNote { stackService: overlayStackService }
+    QNote {
+      stackService: overlayStackService
+      placementService: root
+    }
+  }
+
+  Io.FileView {
+    id: placementFile
+    path: root.placementPath
+    watchChanges: false
+    printErrors: false
+    blockLoading: true
+    onLoaded: root.restorePlacement(text())
+    onLoadFailed: {}
+    onSaveFailed: function(error) { console.warn("QNote could not save placement:", error) }
   }
 
   Loader {
@@ -96,6 +126,7 @@ Item {
     target: "zm-qnote"
     function open(): void { root.openQNote() }
     function close(): void { root.closeQNote() }
+    function toggleSide(): void { root.toggleQNoteSide() }
     function toggle(): string {
       root.toggleQNote()
       return root.qNote && (root.qNote.opened || root.qNote.openPending) ? "open" : "closed"
