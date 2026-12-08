@@ -570,21 +570,6 @@ Item {
                     implicitWidth: 24
                     implicitHeight: 23
                     font.pixelSize: 12
-                    text: "⥓"
-                    background: Rectangle {
-                        radius: root.cornerRadius
-                        color: parent.hovered ? "#273650" : "#161d2a"
-                        border.width: 1
-                        border.color: parent.hovered ? "#abc7ff" : "#2b364a"
-                    }
-                    onClicked: root.toggleVisibilityFromHotCorner()
-                }
-
-                ShellButton {
-                    Layout.preferredWidth: 24
-                    implicitWidth: 24
-                    implicitHeight: 23
-                    font.pixelSize: 12
                     text: "×"
                     background: Rectangle {
                         radius: root.cornerRadius
