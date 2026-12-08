@@ -1140,80 +1140,123 @@ Item {
                             objectName: "qnote-body"
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            ContextMenu.menu: null
-                            TapHandler {
-                                acceptedButtons: Qt.RightButton
-                                onTapped: function(eventPoint, button) {
-                                    var point = noteEditor.mapToItem(noteItemCard, eventPoint.position)
-                                    bodyContextMenu.x = point.x
-                                    bodyContextMenu.y = point.y
-                                    bodyContextMenu.open()
-                                }
-                            }
-                            Popup {
+                            ContextMenu.menu: Menu {
                                 id: bodyContextMenu
-                                parent: noteItemCard
-                                popupType: Popup.Window
                                 width: 148
                                 padding: 5
-                                closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
                                 background: Rectangle {
                                     color: Commons.Color.menu.background
                                     radius: root.cornerRadius
                                     border.width: Style.normalBorderWidth
                                     border.color: Commons.Color.menu.border
                                 }
-                                contentItem: Column {
-                                    spacing: 1
-                                    Repeater {
-                                        model: [
-                                            { label: "Undo", action: "undo" },
-                                            { label: "Redo", action: "redo" },
-                                            { label: "Cut", action: "cut" },
-                                            { label: "Copy", action: "copy" },
-                                            { label: "Paste", action: "paste" },
-                                            { label: "Delete", action: "delete" },
-                                            { label: "Select All", action: "selectAll" }
-                                        ]
-                                        delegate: ShellButton {
-                                            id: contextMenuButton
-                                            required property var modelData
-                                            width: bodyContextMenu.width - bodyContextMenu.leftPadding - bodyContextMenu.rightPadding
-                                            height: Style.font.caption + 10
-                                            enabled: modelData.action === "undo" ? noteEditor.canUndo
-                                                : modelData.action === "redo" ? noteEditor.canRedo
-                                                : modelData.action === "cut" || modelData.action === "delete" ? !noteEditor.readOnly && noteEditor.selectedText.length > 0
-                                                : modelData.action === "copy" ? noteEditor.selectedText.length > 0
-                                                : modelData.action === "paste" ? !noteEditor.readOnly && noteEditor.canPaste
-                                                : noteEditor.text.length > 0
-                                            background: Rectangle {
-                                                radius: root.cornerRadius
-                                                color: parent.hovered ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
-                                            }
-                                            contentItem: Text {
-                                                textFormat: Text.PlainText
-                                                text: modelData.label
-                                                color: contextMenuButton.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35)
-                                                font.family: Style.font.family
-                                                font.pixelSize: Style.font.caption
-                                                horizontalAlignment: Text.AlignLeft
-                                                verticalAlignment: Text.AlignVCenter
-                                                leftPadding: 7
-                                            }
-                                            onClicked: {
-                                                switch (modelData.action) {
-                                                case "undo": noteEditor.undo(); break
-                                                case "redo": noteEditor.redo(); break
-                                                case "cut": noteEditor.cut(); break
-                                                case "copy": noteEditor.copy(); break
-                                                case "paste": noteEditor.paste(); break
-                                                case "delete": noteEditor.remove(noteEditor.selectionStart, noteEditor.selectionEnd); break
-                                                case "selectAll": noteEditor.selectAll(); break
-                                                }
-                                                bodyContextMenu.close()
-                                            }
-                                        }
+
+                                MenuItem {
+                                    text: "Undo"
+                                    enabled: noteEditor.canUndo
+                                    height: Style.font.caption + 12
+                                    contentItem: Text {
+                                        textFormat: Text.PlainText
+                                        text: parent.text
+                                        color: parent.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35)
+                                        font.family: Style.font.family
+                                        font.pixelSize: Style.font.caption
+                                        verticalAlignment: Text.AlignVCenter
+                                        leftPadding: 7
                                     }
+                                    onTriggered: noteEditor.undo()
+                                }
+                                MenuItem {
+                                    text: "Redo"
+                                    enabled: noteEditor.canRedo
+                                    height: Style.font.caption + 12
+                                    contentItem: Text {
+                                        textFormat: Text.PlainText
+                                        text: parent.text
+                                        color: parent.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35)
+                                        font.family: Style.font.family
+                                        font.pixelSize: Style.font.caption
+                                        verticalAlignment: Text.AlignVCenter
+                                        leftPadding: 7
+                                    }
+                                    onTriggered: noteEditor.redo()
+                                }
+                                MenuSeparator {}
+                                MenuItem {
+                                    text: "Cut"
+                                    enabled: !noteEditor.readOnly && noteEditor.selectedText.length > 0
+                                    height: Style.font.caption + 12
+                                    contentItem: Text {
+                                        textFormat: Text.PlainText
+                                        text: parent.text
+                                        color: parent.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35)
+                                        font.family: Style.font.family
+                                        font.pixelSize: Style.font.caption
+                                        verticalAlignment: Text.AlignVCenter
+                                        leftPadding: 7
+                                    }
+                                    onTriggered: noteEditor.cut()
+                                }
+                                MenuItem {
+                                    text: "Copy"
+                                    enabled: noteEditor.selectedText.length > 0
+                                    height: Style.font.caption + 12
+                                    contentItem: Text {
+                                        textFormat: Text.PlainText
+                                        text: parent.text
+                                        color: parent.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35)
+                                        font.family: Style.font.family
+                                        font.pixelSize: Style.font.caption
+                                        verticalAlignment: Text.AlignVCenter
+                                        leftPadding: 7
+                                    }
+                                    onTriggered: noteEditor.copy()
+                                }
+                                MenuItem {
+                                    text: "Paste"
+                                    enabled: !noteEditor.readOnly && noteEditor.canPaste
+                                    height: Style.font.caption + 12
+                                    contentItem: Text {
+                                        textFormat: Text.PlainText
+                                        text: parent.text
+                                        color: parent.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35)
+                                        font.family: Style.font.family
+                                        font.pixelSize: Style.font.caption
+                                        verticalAlignment: Text.AlignVCenter
+                                        leftPadding: 7
+                                    }
+                                    onTriggered: noteEditor.paste()
+                                }
+                                MenuItem {
+                                    text: "Delete"
+                                    enabled: !noteEditor.readOnly && noteEditor.selectedText.length > 0
+                                    height: Style.font.caption + 12
+                                    contentItem: Text {
+                                        textFormat: Text.PlainText
+                                        text: parent.text
+                                        color: parent.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35)
+                                        font.family: Style.font.family
+                                        font.pixelSize: Style.font.caption
+                                        verticalAlignment: Text.AlignVCenter
+                                        leftPadding: 7
+                                    }
+                                    onTriggered: noteEditor.remove(noteEditor.selectionStart, noteEditor.selectionEnd)
+                                }
+                                MenuSeparator {}
+                                MenuItem {
+                                    text: "Select All"
+                                    enabled: noteEditor.text.length > 0
+                                    height: Style.font.caption + 12
+                                    contentItem: Text {
+                                        textFormat: Text.PlainText
+                                        text: parent.text
+                                        color: parent.enabled ? Commons.Color.menu.text : Qt.darker(Commons.Color.menu.text, 1.35)
+                                        font.family: Style.font.family
+                                        font.pixelSize: Style.font.caption
+                                        verticalAlignment: Text.AlignVCenter
+                                        leftPadding: 7
+                                    }
+                                    onTriggered: noteEditor.selectAll()
                                 }
                             }
                             TapHandler {
