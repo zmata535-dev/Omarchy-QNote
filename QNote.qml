@@ -1003,6 +1003,14 @@ Item {
                                         noteItemCard.modelData.pinned === true)
                                     border.width: 0
                                 }
+                                contentItem: Text {
+                                    text: notePinButton.text
+                                    color: noteItemCard.noteControlsVisible
+                                        ? Qt.lighter(noteItemCard.modelData.color, 1.7) : "transparent"
+                                    font: notePinButton.font
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                }
                                 onClicked: root.toggleNotePinned(noteItemCard.index)
                                 ShellToolTip {
                                     parent: notePinButton
