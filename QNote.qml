@@ -542,6 +542,20 @@ Item {
     }
 
     Shortcut {
+        sequence: "Ctrl+Left"
+        context: Qt.ApplicationShortcut
+        enabled: root.opened && !root.focusedNoteField
+        onActivated: root.toggleNoteSide()
+    }
+
+    Shortcut {
+        sequence: "Ctrl+Right"
+        context: Qt.ApplicationShortcut
+        enabled: root.opened && !root.focusedNoteField
+        onActivated: root.toggleNoteSide()
+    }
+
+    Shortcut {
         sequence: "Return"
         context: Qt.ApplicationShortcut
         enabled: root.opened && !root.focusedNoteField
