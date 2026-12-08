@@ -496,12 +496,33 @@ Item {
         noteList.positionViewAtIndex(nextIndex, ListView.Contain)
     }
 
+    function handleControlTab(event) {
+        if (event.key !== Qt.Key_Tab || !(event.modifiers & Qt.ControlModifier)) return
+        event.accepted = true
+        focusNextControl()
+    }
+
     function focusNextControl() {
+        if (!noteItems.length) return
         root.focusPanel()
-        var activeItem = panel.activeFocusItem || noteCard
-        var nextItem = activeItem.nextItemInFocusChain(true)
-        if (nextItem && nextItem !== activeItem)
-            nextItem.forceActiveFocus(Qt.TabFocusReason)
+
+        var nextIndex = Math.max(0, Math.min(noteItems.length - 1, currentIndex))
+        var nextField = "title"
+        if (focusedNoteField && focusedNoteField.objectName === "qnote-title") {
+            nextField = "body"
+        } else if (focusedNoteField && focusedNoteField.objectName === "qnote-body") {
+            nextIndex = (nextIndex + 1) % noteItems.length
+        }
+
+        service.qNoteCurrentIndex = nextIndex
+        noteList.positionViewAtIndex(nextIndex, ListView.Contain)
+        Qt.callLater(function() {
+            if (!root.opened || root.currentIndex !== nextIndex) return
+            var card = noteList.itemAtIndex(nextIndex)
+            if (!card) return
+            if (nextField === "body") card.focusText()
+            else card.focusTitle()
+        })
     }
 
     function focusSelectedNote() {
@@ -541,7 +562,7 @@ Item {
     Shortcut {
         sequence: "Ctrl+Tab"
         context: Qt.ApplicationShortcut
-        enabled: root.opened
+        enabled: root.opened && !root.focusedNoteField
         onActivated: root.focusNextControl()
     }
 
@@ -775,6 +796,10 @@ Item {
                     required property int index
                     required property var modelData
                     property string initialText: ""
+                    function focusTitle() {
+                        root.focusedNoteField = noteTitle
+                        noteTitle.forceActiveFocus()
+                    }
                     function focusText() {
                         root.focusedNoteField = noteEditor
                         noteEditor.forceActiveFocus()
@@ -879,6 +904,7 @@ Item {
 
                             ShellTextField {
                                 id: noteTitle
+                                objectName: "qnote-title"
                                 anchors.fill: parent
                                 z: 0
                                 TapHandler {
@@ -907,9 +933,11 @@ Item {
                                     if (activeFocus) {
                                         root.focusPanel()
                                         root.openPresetMenuIndex = -1
+                                        service.qNoteCurrentIndex = noteItemCard.index
                                     }
                                     else Qt.callLater(function() { service.flushQNoteSave() })
                                 }
+                                Keys.onPressed: function(event) { root.handleControlTab(event) }
                                 onTextChanged: if (activeFocus) {
                                     root.updateNoteField(noteItemCard.index, "title", text)
                                     if (noteItemCard.modelData.titleAuto)
@@ -1162,6 +1190,7 @@ Item {
 
                         TextArea {
                             id: noteEditor
+                            objectName: "qnote-body"
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             TapHandler {
@@ -1193,6 +1222,7 @@ Item {
                                 }
                                 else Qt.callLater(function() { service.flushQNoteSave() })
                             }
+                            Keys.onPressed: function(event) { root.handleControlTab(event) }
                             onTextChanged: if (activeFocus) {
                                 root.updateNoteField(noteItemCard.index, "text", text)
                                 if (noteItemCard.modelData.titleAuto)
