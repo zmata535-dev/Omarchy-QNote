@@ -792,7 +792,7 @@ Item {
                     z: presetMenuOpen ? 10 : 0
                     color: root.noteCardBackground(modelData.color)
                     readonly property bool keyboardSelected: index === root.currentIndex
-                    border.color: keyboardSelected ? Commons.Color.menu.border : root.noteCardBackground(modelData.color)
+                    border.color: keyboardSelected ? Commons.Color.popups.border : root.noteCardBackground(modelData.color)
                     border.width: keyboardSelected ? Style.normalBorderWidth : 1
                     readonly property bool noteControlsVisible:
                         noteCardHover.hovered || presetMenuOpen
