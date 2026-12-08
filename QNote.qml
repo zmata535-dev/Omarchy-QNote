@@ -31,7 +31,7 @@ Item {
 
     function generatedTitle(text, index) {
         var words = String(text || "").trim().split(/\s+/).filter(function(word) { return word.length > 0 })
-        return words.length ? words.slice(0, 3).join(" ") : "Note " + (index + 1)
+        return words.length ? words.slice(0, 3).join(" ").toUpperCase() : "Note " + (index + 1)
     }
 
     function restoreNotes(raw) {
