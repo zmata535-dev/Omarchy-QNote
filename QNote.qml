@@ -992,7 +992,7 @@ Item {
                                 implicitHeight: 23
                                 font.pixelSize: 10
                                 focusPolicy: Qt.NoFocus
-                                text: "󰉼"
+                                text: "T"
                                 background: Rectangle {
                                     radius: root.cornerRadius
                                     color: root.noteControlBackground(noteItemCard.modelData.color,
