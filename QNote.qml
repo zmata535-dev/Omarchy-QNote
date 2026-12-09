@@ -963,16 +963,14 @@ Item {
                                         noteItemCard.noteControlsVisible, noteColorButton.hovered, false)
                                     border.width: 0
                                 }
-                                contentItem: Item {
-                                    Rectangle {
-                                        anchors.centerIn: parent
-                                        width: 13
-                                        height: 9
-                                        radius: 1
-                                        color: noteItemCard.modelData.color
-                                        border.width: 1
-                                        border.color: Qt.lighter(noteItemCard.modelData.color, 1.35)
-                                    }
+                                contentItem: Text {
+                                    text: "\u{F08B5}"
+                                    color: noteItemCard.noteControlsVisible
+                                        ? Qt.lighter(noteItemCard.modelData.color, 1.7) : "transparent"
+                                    font.family: "JetBrainsMono Nerd Font Mono"
+                                    font.pixelSize: 13
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
                                 }
                                 ShellToolTip {
                                     parent: noteColorButton
