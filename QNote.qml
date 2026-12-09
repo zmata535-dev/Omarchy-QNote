@@ -23,6 +23,7 @@ Item {
     property var placementService: null
     property var targetScreen: null
     property int currentIndex: 0
+    property int pendingDeleteIndex: -1
     property var noteItems: []
     signal notesSaved()
     signal notesSaveFailed(var error)
@@ -157,7 +158,11 @@ Item {
     }
 
     function copyNote(text) {
-        Quickshell.execDetached(["bash", "-c", "printf '%s' \"$1\" | wl-copy", "qnote-copy", String(text || "")])
+        Quickshell.execDetached([
+            "bash", "-c",
+            "printf '%s' \"$1\" | wl-copy && omarchy-notification-send QNote 'Note copied to clipboard'",
+            "qnote-copy", String(text || "")
+        ])
     }
 
     FileView {
@@ -444,6 +449,17 @@ Item {
         service.flushQNoteSave()
     }
 
+    function requestDeleteNote(index) {
+        if (index < 0 || index >= noteItems.length) return
+        pendingDeleteIndex = index
+    }
+
+    function confirmDeleteNote() {
+        var index = pendingDeleteIndex
+        pendingDeleteIndex = -1
+        deleteNote(index)
+    }
+
     function close() {
         openPending = false
         cardFocused = false
@@ -675,6 +691,32 @@ Item {
                     root.openPresetMenuIndex = -1
                 }
             }
+        }
+
+        Ui.ConfirmDialog {
+            anchors.fill: parent
+            z: 30
+            opened: root.pendingDeleteIndex >= 0
+            message: "Delete this note? This action cannot be undone."
+            confirmText: "Delete"
+            background: Commons.Color.menu.background
+            foreground: Commons.Color.menu.text
+            scrim: Commons.Color.menu.scrim
+            selectedBackground: Commons.Color.menu.selectedBackground
+            selectedText: Commons.Color.menu.selectedText
+            fontFamily: Style.font.menuFamily
+            cornerRadius: Style.cornerRadius
+            onOpenedChanged: {
+                if (opened) {
+                    selectedIndex = 1
+                    forceActiveFocus()
+                }
+            }
+            Keys.onPressed: function(event) {
+                if (handleKey(event)) event.accepted = true
+            }
+            onCanceled: root.pendingDeleteIndex = -1
+            onConfirmed: root.confirmDeleteNote()
         }
 
         Keys.onEscapePressed: root.close()
@@ -950,7 +992,7 @@ Item {
                                 implicitHeight: 23
                                 font.pixelSize: 10
                                 focusPolicy: Qt.NoFocus
-                                text: "T"
+                                text: "󰉼"
                                 background: Rectangle {
                                     radius: root.cornerRadius
                                     color: root.noteControlBackground(noteItemCard.modelData.color,
@@ -1129,7 +1171,7 @@ Item {
                                 }
                                 onClicked: {
                                     root.openPresetMenuIndex = -1
-                                    root.deleteNote(noteItemCard.index)
+                                    root.requestDeleteNote(noteItemCard.index)
                                 }
                             }
                             }
