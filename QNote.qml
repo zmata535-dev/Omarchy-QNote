@@ -1139,6 +1139,7 @@ Item {
                             id: noteEditor
                             objectName: "qnote-body"
                             Layout.fillWidth: true
+                            ContextMenu.menu: null
                             Layout.fillHeight: true
                             TapHandler {
                                 acceptedButtons: Qt.LeftButton
