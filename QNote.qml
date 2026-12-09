@@ -964,7 +964,7 @@ Item {
                                     border.width: 0
                                 }
                                 contentItem: Text {
-                                    text: "\u{F08B5}"
+                                    text: "\u{F03D8}"
                                     color: noteItemCard.noteControlsVisible
                                         ? Qt.lighter(noteItemCard.modelData.color, 1.7) : "transparent"
                                     font.family: "JetBrainsMono Nerd Font Mono"
