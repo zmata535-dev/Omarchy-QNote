@@ -755,8 +755,8 @@ Item {
                     Layout.preferredWidth: 24
                     implicitWidth: 24
                     implicitHeight: 23
-                    font.pixelSize: 14
-                    text: "↔"
+                    font.pixelSize: 12
+                    text: "↹"
                     ShellToolTip {
                         parent: sideToggleButton
                         visible: sideToggleButton.hovered
@@ -1179,7 +1179,6 @@ Item {
                             id: noteEditor
                             objectName: "qnote-body"
                             Layout.fillWidth: true
-                            ContextMenu.menu: null
                             Layout.fillHeight: true
                             TapHandler {
                                 acceptedButtons: Qt.LeftButton
