@@ -13,7 +13,7 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: "󰈙"
+    text: "󰂺"
     tooltipText: "QNote"
     onPressed: function(mouseButton) {
       if (mouseButton === Qt.LeftButton)
